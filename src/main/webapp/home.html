@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password manager - home</title>
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+    <h1>Password manager</h1>
+    <p id="message"></p>
+    <nav>
+        <a href="log.html">Activity log</a><a href="index.html">Switch user</a>
+    </nav>
+    <p id="info"></p>
+    <form id="form">
+        <input name="origin" placeholder="Domain">
+        <input name="password" placeholder="Password">
+        <button id="save">Add</button>
+        <button type="reset">Cancel</button>
+    </form>
+    <table>
+        <thead><tr><th>Domain</th><th>Password</th><th>Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+    </table>
+    <script>
+    const form = document.getElementById('form');
+    const save = document.getElementById('save');
+    let oldOrigin = null;
+
+    function button(cell, label, onClick) {
+        const element = document.createElement('button');
+        element.textContent = label;
+        element.onclick = onClick;
+        cell.append(element);
+    }
+
+    async function send(data) {
+        const json = await api('passwords', data);
+        if (!json) return;
+        document.getElementById('info').textContent = 'Logged in as ' + json.login + '. Previous login: '
+            + (json.previousLogin ? json.previousLogin.replace('_', ' ') : 'none');
+        const rows = document.getElementById('rows');
+        rows.replaceChildren();
+        Object.entries(json.passwords).forEach(([origin, password]) => {
+            const cell = addRow(rows, [origin, password]).insertCell();
+            button(cell, 'Edit', () => {
+                oldOrigin = origin;
+                form.elements.origin.value = origin;
+                form.elements.password.value = password;
+                save.textContent = 'Save';
+            });
+            button(cell, 'Delete', () => send({action: 'delete', origin}));
+        });
+        form.reset();
+    }
+
+    form.onreset = () => { oldOrigin = null; save.textContent = 'Add'; };
+    form.onsubmit = event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        send(oldOrigin === null ? {...data, action: 'add'} : {...data, action: 'edit', oldOrigin});
+    };
+    send({action: 'list'});
+    </script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 package pl.polsl.controller;
 
 import pl.polsl.exception.UserNotFoundException;
-import pl.polsl.main.App;
 import pl.polsl.model.User;
 import pl.polsl.model.UsersCollection;
 
@@ -11,6 +10,18 @@ import pl.polsl.model.UsersCollection;
  * @version 1
  */
 public class UserCrud {
+    /** Users of the application */
+    private final UsersCollection usersCollection;
+
+    /**
+     * UserCrud constructor
+     * @author Rafał Malinowski
+     * @param usersCollection Users of the application
+     */
+    public UserCrud(UsersCollection usersCollection){
+        this.usersCollection = usersCollection;
+    }
+
     /**
      * Creates user
      * @author Rafał Malinowski
@@ -29,7 +40,6 @@ public class UserCrud {
      * @param id User id
      */
     public void deleteUser(int id){
-        UsersCollection usersCollection = App.getUsersCollection();
         try {
             usersCollection.deleteUser(id);
         }

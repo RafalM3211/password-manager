@@ -7,7 +7,6 @@ package pl.polsl.controller;
 import pl.polsl.enums.Action;
 import java.time.LocalDateTime;
 import pl.polsl.exception.UnauthorizedException;
-import pl.polsl.main.App;
 import pl.polsl.model.ActivityLog;
 import pl.polsl.model.ActivityLogRepositoryInterface;
 import pl.polsl.model.User;
@@ -19,17 +18,22 @@ import pl.polsl.model.User;
  */
 public class PasswordsCrud {
     
+    /** Repository of activity logs */
     private final ActivityLogRepositoryInterface logRepository;
-    
+    /** Logged in user, null if nobody is logged in */
+    private final User currentUser;
+
     /**
-     * PasswordsCrud constructor. Takes the currently logged in user from the application state
+     * PasswordsCrud constructor
      * @author Rafał Malinowski
      * @param logRepository Log repository
+     * @param currentUser Logged in user
      */
-    public PasswordsCrud(ActivityLogRepositoryInterface logRepository){
+    public PasswordsCrud(ActivityLogRepositoryInterface logRepository, User currentUser){
         this.logRepository = logRepository;
+        this.currentUser = currentUser;
     }
-    
+
     /**
      * Adds password to current user's password manager
      * @author Rafał Malinowski
@@ -38,14 +42,14 @@ public class PasswordsCrud {
      * @throws UnauthorizedException Throws if there is no logged in user
      */
     public void addPassword(String origin, String password) throws UnauthorizedException{
-        if (App.getCurrentUser() != null){
-            App.getCurrentUser().getPasswordManager().addPassword(origin, password);
+        if (currentUser != null){
+            currentUser.getPasswordManager().addPassword(origin, password);
             this.logRepository.save(new ActivityLog(
                LocalDateTime.now(),
                 Action.ADD,
                 origin,
                 "Added new password",
-                App.getCurrentUser().getId()
+                currentUser.getId()
             ));
         }
         else{
@@ -60,14 +64,14 @@ public class PasswordsCrud {
      * @throws UnauthorizedException Throws if there is no logged in user
      */
     public void removePassword(String origin) throws UnauthorizedException{
-        if (App.getCurrentUser() != null) {
-            App.getCurrentUser().getPasswordManager().removePassword(origin);
+        if (currentUser != null) {
+            currentUser.getPasswordManager().removePassword(origin);
             this.logRepository.save(new ActivityLog(
                LocalDateTime.now(),
                 Action.DELETE,
                 origin,
                 "Removed password",
-                App.getCurrentUser().getId()
+                currentUser.getId()
             ));
         }
         else{
@@ -83,15 +87,15 @@ public class PasswordsCrud {
      * @throws UnauthorizedException Throws if there is no logged in user
      */
     public void editPassword(String origin, String newPassword) throws UnauthorizedException{
-        if (App.getCurrentUser() != null){
-            App.getCurrentUser().getPasswordManager().removePassword(origin);
-            App.getCurrentUser().getPasswordManager().addPassword(origin, newPassword);
+        if (currentUser != null){
+            currentUser.getPasswordManager().removePassword(origin);
+            currentUser.getPasswordManager().addPassword(origin, newPassword);
             this.logRepository.save(new ActivityLog(
                LocalDateTime.now(),
                 Action.EDIT,
                 origin,
                 "Modified password",
-                App.getCurrentUser().getId()
+                currentUser.getId()
             ));
         }
         else{
@@ -107,16 +111,16 @@ public class PasswordsCrud {
      * @throws UnauthorizedException Throws if there is no logged in user
      */
     public void editOrigin(String oldOrigin, String newOrigin) throws UnauthorizedException{
-        if (App.getCurrentUser() != null){
-            String password = App.getCurrentUser().getPasswordManager().getStoredPasswords().get(oldOrigin);
-            App.getCurrentUser().getPasswordManager().removePassword(oldOrigin);
-            App.getCurrentUser().getPasswordManager().addPassword(newOrigin, password);
+        if (currentUser != null){
+            String password = currentUser.getPasswordManager().getStoredPasswords().get(oldOrigin);
+            currentUser.getPasswordManager().removePassword(oldOrigin);
+            currentUser.getPasswordManager().addPassword(newOrigin, password);
             this.logRepository.save(new ActivityLog(
                LocalDateTime.now(),
                 Action.EDIT,
                 oldOrigin,
                 "Modified origin. New origin: " + newOrigin,
-                App.getCurrentUser().getId()
+                currentUser.getId()
             ));
         }
         else{

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Manager - login</title>
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<h1>Password Manager</h1>
+<p id="message"></p>
+<form id="form">
+    <input name="login" placeholder="Login" autocomplete="username">
+    <input name="password" type="password" placeholder="Password">
+    <button>Log In</button>
+</form>
+<script>
+const form = document.getElementById('form');
+form.onsubmit = async event => {
+    event.preventDefault();
+    if (await api('login', new FormData(form))) location.href = 'home.html';
+};
+</script>
+</body>
+</html>

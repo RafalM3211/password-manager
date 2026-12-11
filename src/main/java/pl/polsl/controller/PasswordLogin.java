@@ -1,8 +1,6 @@
 package pl.polsl.controller;
 
 import java.util.ArrayList;
-import java.util.Scanner;
-import pl.polsl.main.App;
 import pl.polsl.model.User;
 import pl.polsl.model.UsersCollection;
 
@@ -12,6 +10,9 @@ import pl.polsl.model.UsersCollection;
  * @version 1
  */
 public class PasswordLogin implements LoginInterface {
+    /** Users of the application */
+    private final UsersCollection usersCollection;
+
     /**
      * User login
      */
@@ -24,32 +25,16 @@ public class PasswordLogin implements LoginInterface {
     /**
      * PasswordLogin constructor
      * @author Rafał Malinowski
+     * @param usersCollection Users of the application
      * @param login User login
      * @param password User password
      */
-    public PasswordLogin(String login, String password) {
+    public PasswordLogin(UsersCollection usersCollection, String login, String password) {
+        this.usersCollection = usersCollection;
         this.login = login;
         this.password = password;
     }
     
-
-    /**
-     * Collects login from console
-     * @author Rafał Malinowski
-     */
-    public void collectLogin(){
-        Scanner scanner = new Scanner(System.in);
-        login = scanner.next();
-    }
-
-    /**
-     * Collects password from console
-     * @author Rafał Malinowski
-     */
-    public void collectPassword(){
-        Scanner scanner = new Scanner(System.in);
-        password = scanner.next();
-    }
 
     /**
      * Sets login and password. Used for programmatically login user instead of collecting data from console
@@ -69,15 +54,11 @@ public class PasswordLogin implements LoginInterface {
      */
     @Override
     public boolean authenticate(){
-        UsersCollection usersCollection = App.getUsersCollection();
         ArrayList<User> users = usersCollection.getUsersByLogin(login);
         
         boolean isSuccessfull = false;
         if(!users.isEmpty()){
             isSuccessfull = password.equals(users.getFirst().getMainPassword());
-            if(isSuccessfull) {
-                App.setCurrentUser(users.getFirst());
-            }
         }
         
         return isSuccessfull;
